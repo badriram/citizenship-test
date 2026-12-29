@@ -64,12 +64,14 @@ SIGN_ARGS = CODE_SIGN_STYLE=Manual \
 
 # ------------------------------------------------------------------------------ targets
 
-.PHONY: help generate build archive export validate upload publish inspect-ipa profile status clean require-asc
+.PHONY: help generate snapshots test build archive export validate upload publish inspect-ipa profile status clean require-asc
 
 help:
 	@echo "US Civics Ready — $(MARKETING_VERSION) ($(BUILD_NUMBER))"
 	@echo
 	@echo "    make build       simulator build"
+	@echo "    make test        unit tests in the simulator"
+	@echo "    make snapshots   refresh the bundled legislator and executive files"
 	@echo "    make archive     signed device archive + .ipa"
 	@echo "    make validate    check the .ipa against App Store Connect"
 	@echo "    make publish     validate, then upload to App Store Connect"
@@ -81,6 +83,12 @@ generate:
 
 build: generate
 	xcodebuild -project $(PROJECT) -scheme $(SCHEME) -destination '$(SIM)' build
+
+test: generate
+	xcodebuild -project $(PROJECT) -scheme $(SCHEME) -destination '$(SIM)' -only-testing:CitizenshipTestTests test
+
+snapshots:
+	@python3 Tools/snapshots/refresh.py
 
 archive: generate
 	@echo "→ archiving $(MARKETING_VERSION) ($(BUILD_NUMBER))"

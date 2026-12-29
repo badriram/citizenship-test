@@ -1,0 +1,15 @@
+{
+  "updated": "2026-12-29",
+  "source": "Hand-maintained. The Speaker is also read from congress-legislators leadership_roles; the later start date wins.",
+  "note": "Dates are YYYY-MM-DD. A Speaker's term ends with the Congress, so add the new one once elected. Use null as the name while an office is vacant.",
+  "speakerOfHouse": {
+    "name": "Mike Johnson",
+    "start": "2025-01-03",
+    "end": "2027-01-03"
+  },
+  "chiefJustice": {
+    "name": "John G. Roberts, Jr.",
+    "start": "2005-09-29",
+    "end": null
+  }
+}

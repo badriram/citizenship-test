@@ -10,9 +10,12 @@
 		01ADC61BF643736A8B6D2FC2 /* Question.swift in Sources */ = {isa = PBXBuildFile; fileRef = 998E1B90E4B80E2115F0D1A9 /* Question.swift */; };
 		0941DCF61B860AE49BD86E87 /* ProgressSummaryView.swift in Sources */ = {isa = PBXBuildFile; fileRef = BA631B90DF9EC5259B58B939 /* ProgressSummaryView.swift */; };
 		13648BFC59C53083E22B3E9A /* ContentView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 32CECDFB322C0BA6E0F1D264 /* ContentView.swift */; };
+		1778550F37D07D3D23918DA5 /* OfficialsSource.swift in Sources */ = {isa = PBXBuildFile; fileRef = 18EE265F75339DE748307ACB /* OfficialsSource.swift */; };
 		1868BD68EDBAD8C2040E723B /* UserSettings.swift in Sources */ = {isa = PBXBuildFile; fileRef = C78088AED1D4CB4546E4DFB7 /* UserSettings.swift */; };
 		1D7D5910861E524CF406F196 /* FlashcardDeckView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 628A465224C39E9D842362A0 /* FlashcardDeckView.swift */; };
+		24E2B1DB459E5B8BC48F6272 /* snapshots.json in Resources */ = {isa = PBXBuildFile; fileRef = F08264EE16575B07599ECE6D /* snapshots.json */; };
 		268F14265CA868FB0965C87A /* FederalInfo.swift in Sources */ = {isa = PBXBuildFile; fileRef = D75588B647BD3744A64617C1 /* FederalInfo.swift */; };
+		29AB66B8A6DA4B690D070AB6 /* OfficeTerm.swift in Sources */ = {isa = PBXBuildFile; fileRef = 79A246C8F18EE04DCCEB9C86 /* OfficeTerm.swift */; };
 		2CFDEC99111609F922B5B019 /* QuestionProgress.swift in Sources */ = {isa = PBXBuildFile; fileRef = F0D6C0940548C2D720BBE54A /* QuestionProgress.swift */; };
 		32E8CFCF098FD0CECF2B7827 /* PracticeTestFlowUITests.swift in Sources */ = {isa = PBXBuildFile; fileRef = 0ED23D798B97F738F3BA72D1 /* PracticeTestFlowUITests.swift */; };
 		3FD0159F649FA5E4BBAAD677 /* CitizenshipTestApp.swift in Sources */ = {isa = PBXBuildFile; fileRef = A9F900A40C292CAA24B8F569 /* CitizenshipTestApp.swift */; };
@@ -35,11 +38,13 @@
 		931B651E23DEC498E3BB9D93 /* FlashcardView.swift in Sources */ = {isa = PBXBuildFile; fileRef = AA6188A09B7819286F58A8D0 /* FlashcardView.swift */; };
 		95E10CC5C1EE305A31022064 /* SemanticMatcher.swift in Sources */ = {isa = PBXBuildFile; fileRef = A2B686C22149CCE748DD8F1B /* SemanticMatcher.swift */; };
 		9C8FE287D34322C89A047589 /* FederalData.swift in Sources */ = {isa = PBXBuildFile; fileRef = EE763D868F32833214BF7314 /* FederalData.swift */; };
+		B38E3B8AF1CC04FF1ED4DAF0 /* LegislatorStoreTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = 6C39FE205326706CBB95300D /* LegislatorStoreTests.swift */; };
 		B746D8DE33AB1FD234C14597 /* ReviewQuestionRow.swift in Sources */ = {isa = PBXBuildFile; fileRef = 71E721DE21BCFDFB0660B9EA /* ReviewQuestionRow.swift */; };
 		BE5DFF39631A85729CCC1E15 /* Assets.xcassets in Resources */ = {isa = PBXBuildFile; fileRef = EA61DAC612C6A2591CA4C265 /* Assets.xcassets */; };
 		C19BFDED22505754CDEE0162 /* HomeView.swift in Sources */ = {isa = PBXBuildFile; fileRef = B3BD31D7754F174FF01A4806 /* HomeView.swift */; };
 		C3C427C854FB38612028B9D8 /* PracticeQuestionView.swift in Sources */ = {isa = PBXBuildFile; fileRef = FB4943128E9EEA01F0A00439 /* PracticeQuestionView.swift */; };
 		D2F18588733CD751B878634A /* Category.swift in Sources */ = {isa = PBXBuildFile; fileRef = 6D2FDF8DF37BB2DB3EBB755F /* Category.swift */; };
+		D61D0CE4517914FC07E36286 /* federal.json in Resources */ = {isa = PBXBuildFile; fileRef = C41B88C172B81D0A289D5AEA /* federal.json */; };
 		DE8100A14CD30691C6280720 /* String+FuzzyMatch.swift in Sources */ = {isa = PBXBuildFile; fileRef = 4E7EE8529358FC348A8D8748 /* String+FuzzyMatch.swift */; };
 		E4BFDB210513CD50A4DE4E7E /* ProgressTracker.swift in Sources */ = {isa = PBXBuildFile; fileRef = D8ED0F8790AAF2A89A394BF3 /* ProgressTracker.swift */; };
 		EA6371BAF82723C42B4A1488 /* LegislatorStore.swift in Sources */ = {isa = PBXBuildFile; fileRef = A6D84C12F774CCA06668EE06 /* LegislatorStore.swift */; };
@@ -55,6 +60,13 @@
 			remoteGlobalIDString = DE9328FFA861B5F83F42F337;
 			remoteInfo = CitizenshipTest;
 		};
+		A2987F1EB4E179088707A801 /* PBXContainerItemProxy */ = {
+			isa = PBXContainerItemProxy;
+			containerPortal = 53BF6D3920DD938B89CFD707 /* Project object */;
+			proxyType = 1;
+			remoteGlobalIDString = DE9328FFA861B5F83F42F337;
+			remoteInfo = CitizenshipTest;
+		};
 /* End PBXContainerItemProxy section */
 
 /* Begin PBXFileReference section */
@@ -64,6 +76,7 @@
 		07A8ED4BCC3E4982372881BE /* QuizEngine.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = QuizEngine.swift; sourceTree = "<group>"; };
 		09BE02741F2C9AD319A8995D /* Executive.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Executive.swift; sourceTree = "<group>"; };
 		0ED23D798B97F738F3BA72D1 /* PracticeTestFlowUITests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = PracticeTestFlowUITests.swift; sourceTree = "<group>"; };
+		18EE265F75339DE748307ACB /* OfficialsSource.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = OfficialsSource.swift; sourceTree = "<group>"; };
 		236C29A291140D5CC297849D /* ReviewListView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ReviewListView.swift; sourceTree = "<group>"; };
 		265F14B5D6ED214954BDDB95 /* governors.json */ = {isa = PBXFileReference; lastKnownFileType = text.json; path = governors.json; sourceTree = "<group>"; };
 		32CECDFB322C0BA6E0F1D264 /* ContentView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ContentView.swift; sourceTree = "<group>"; };
@@ -71,11 +84,14 @@
 		4E7EE8529358FC348A8D8748 /* String+FuzzyMatch.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = "String+FuzzyMatch.swift"; sourceTree = "<group>"; };
 		5BA85CB83DB1651AC189D376 /* StateInfo.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = StateInfo.swift; sourceTree = "<group>"; };
 		628A465224C39E9D842362A0 /* FlashcardDeckView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = FlashcardDeckView.swift; sourceTree = "<group>"; };
+		63B9F3E7A13F6A2A196B358D /* CitizenshipTestTests.xctest */ = {isa = PBXFileReference; includeInIndex = 0; lastKnownFileType = wrapper.cfbundle; path = CitizenshipTestTests.xctest; sourceTree = BUILT_PRODUCTS_DIR; };
 		6B3700F0AF2A8E150B43BB11 /* executive.json */ = {isa = PBXFileReference; lastKnownFileType = text.json; path = executive.json; sourceTree = "<group>"; };
+		6C39FE205326706CBB95300D /* LegislatorStoreTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = LegislatorStoreTests.swift; sourceTree = "<group>"; };
 		6C5B4A985C0527F733489352 /* QuestionsData.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = QuestionsData.swift; sourceTree = "<group>"; };
 		6D2FDF8DF37BB2DB3EBB755F /* Category.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Category.swift; sourceTree = "<group>"; };
 		70146C9EE325AE0BBD2148D7 /* PracticeTestView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = PracticeTestView.swift; sourceTree = "<group>"; };
 		71E721DE21BCFDFB0660B9EA /* ReviewQuestionRow.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ReviewQuestionRow.swift; sourceTree = "<group>"; };
+		79A246C8F18EE04DCCEB9C86 /* OfficeTerm.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = OfficeTerm.swift; sourceTree = "<group>"; };
 		7CEEB643E9AE85010D86C53F /* CategoryFilterView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = CategoryFilterView.swift; sourceTree = "<group>"; };
 		8106D5A60C426AC0FEF16207 /* CitizenshipTest.app */ = {isa = PBXFileReference; includeInIndex = 0; lastKnownFileType = wrapper.application; path = CitizenshipTest.app; sourceTree = BUILT_PRODUCTS_DIR; };
 		8D90A1D2E27BADEDF076E036 /* DistrictResolver.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = DistrictResolver.swift; sourceTree = "<group>"; };
@@ -90,12 +106,14 @@
 		B804887D7C8B0F398F8AE7FC /* AIAnswerGrader.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = AIAnswerGrader.swift; sourceTree = "<group>"; };
 		BA631B90DF9EC5259B58B939 /* ProgressSummaryView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ProgressSummaryView.swift; sourceTree = "<group>"; };
 		C191819B901ED2F22F6D898B /* CitizenshipTestUITests.xctest */ = {isa = PBXFileReference; includeInIndex = 0; lastKnownFileType = wrapper.cfbundle; path = CitizenshipTestUITests.xctest; sourceTree = BUILT_PRODUCTS_DIR; };
+		C41B88C172B81D0A289D5AEA /* federal.json */ = {isa = PBXFileReference; lastKnownFileType = text.json; path = federal.json; sourceTree = "<group>"; };
 		C78088AED1D4CB4546E4DFB7 /* UserSettings.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = UserSettings.swift; sourceTree = "<group>"; };
 		D75588B647BD3744A64617C1 /* FederalInfo.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = FederalInfo.swift; sourceTree = "<group>"; };
 		D8ED0F8790AAF2A89A394BF3 /* ProgressTracker.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ProgressTracker.swift; sourceTree = "<group>"; };
 		DF4EBAAEDF68C94E29ED3EA8 /* CitizenshipTest.entitlements */ = {isa = PBXFileReference; lastKnownFileType = text.plist.entitlements; path = CitizenshipTest.entitlements; sourceTree = "<group>"; };
 		EA61DAC612C6A2591CA4C265 /* Assets.xcassets */ = {isa = PBXFileReference; lastKnownFileType = folder.assetcatalog; path = Assets.xcassets; sourceTree = "<group>"; };
 		EE763D868F32833214BF7314 /* FederalData.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = FederalData.swift; sourceTree = "<group>"; };
+		F08264EE16575B07599ECE6D /* snapshots.json */ = {isa = PBXFileReference; lastKnownFileType = text.json; path = snapshots.json; sourceTree = "<group>"; };
 		F0D6C0940548C2D720BBE54A /* QuestionProgress.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = QuestionProgress.swift; sourceTree = "<group>"; };
 		F92E07EF4E6B4FD6967CE196 /* PracticeResultsView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = PracticeResultsView.swift; sourceTree = "<group>"; };
 		FB4943128E9EEA01F0A00439 /* PracticeQuestionView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = PracticeQuestionView.swift; sourceTree = "<group>"; };
@@ -124,6 +142,7 @@
 		62A346C170FD4146343ECECB /* data */ = {
 			isa = PBXGroup;
 			children = (
+				C41B88C172B81D0A289D5AEA /* federal.json */,
 				265F14B5D6ED214954BDDB95 /* governors.json */,
 			);
 			path = data;
@@ -143,6 +162,7 @@
 			isa = PBXGroup;
 			children = (
 				AFE0BA585094A35CE7098C31 /* CitizenshipTest */,
+				E0C2552AB3F609A9B0D4C24F /* CitizenshipTestTests */,
 				8B5F2E40A4EDA39920AEAC3A /* CitizenshipTestUITests */,
 				62A346C170FD4146343ECECB /* data */,
 				B504381BC1D68FF802AA340E /* Products */,
@@ -164,6 +184,7 @@
 				09BE02741F2C9AD319A8995D /* Executive.swift */,
 				D75588B647BD3744A64617C1 /* FederalInfo.swift */,
 				3FC014BCD1A2F778A4C7AB7E /* Legislator.swift */,
+				79A246C8F18EE04DCCEB9C86 /* OfficeTerm.swift */,
 				998E1B90E4B80E2115F0D1A9 /* Question.swift */,
 				F0D6C0940548C2D720BBE54A /* QuestionProgress.swift */,
 				5BA85CB83DB1651AC189D376 /* StateInfo.swift */,
@@ -212,6 +233,7 @@
 			isa = PBXGroup;
 			children = (
 				8106D5A60C426AC0FEF16207 /* CitizenshipTest.app */,
+				63B9F3E7A13F6A2A196B358D /* CitizenshipTestTests.xctest */,
 				C191819B901ED2F22F6D898B /* CitizenshipTestUITests.xctest */,
 			);
 			name = Products;
@@ -242,11 +264,20 @@
 				9AD397CA2DE91645DF75D15D /* AnswerMatcher.swift */,
 				8D90A1D2E27BADEDF076E036 /* DistrictResolver.swift */,
 				A6D84C12F774CCA06668EE06 /* LegislatorStore.swift */,
+				18EE265F75339DE748307ACB /* OfficialsSource.swift */,
 				D8ED0F8790AAF2A89A394BF3 /* ProgressTracker.swift */,
 				07A8ED4BCC3E4982372881BE /* QuizEngine.swift */,
 				A2B686C22149CCE748DD8F1B /* SemanticMatcher.swift */,
 			);
 			path = Services;
+			sourceTree = "<group>";
+		};
+		E0C2552AB3F609A9B0D4C24F /* CitizenshipTestTests */ = {
+			isa = PBXGroup;
+			children = (
+				6C39FE205326706CBB95300D /* LegislatorStoreTests.swift */,
+			);
+			path = CitizenshipTestTests;
 			sourceTree = "<group>";
 		};
 		ED85209E2581C89A3EB3753E /* Resources */ = {
@@ -255,6 +286,7 @@
 				EA61DAC612C6A2591CA4C265 /* Assets.xcassets */,
 				6B3700F0AF2A8E150B43BB11 /* executive.json */,
 				000EED82D4D5EFA31A520551 /* legislators-current.json */,
+				F08264EE16575B07599ECE6D /* snapshots.json */,
 				58673C43DC849CA2083A507A /* Preview Content */,
 			);
 			path = Resources;
@@ -280,6 +312,24 @@
 /* End PBXGroup section */
 
 /* Begin PBXNativeTarget section */
+		151FCAA4E5B133E95DD98A24 /* CitizenshipTestTests */ = {
+			isa = PBXNativeTarget;
+			buildConfigurationList = D4EA923EAE49F1D9560E75B6 /* Build configuration list for PBXNativeTarget "CitizenshipTestTests" */;
+			buildPhases = (
+				111DEA776A02CDC93F24D82C /* Sources */,
+			);
+			buildRules = (
+			);
+			dependencies = (
+				14F80D4D95CD4CA2870862D3 /* PBXTargetDependency */,
+			);
+			name = CitizenshipTestTests;
+			packageProductDependencies = (
+			);
+			productName = CitizenshipTestTests;
+			productReference = 63B9F3E7A13F6A2A196B358D /* CitizenshipTestTests.xctest */;
+			productType = "com.apple.product-type.bundle.unit-test";
+		};
 		2B60B1CDD476FC498FF1A692 /* CitizenshipTestUITests */ = {
 			isa = PBXNativeTarget;
 			buildConfigurationList = 93269E4F62C699200BB9D223 /* Build configuration list for PBXNativeTarget "CitizenshipTestUITests" */;
@@ -325,6 +375,10 @@
 				BuildIndependentTargetsInParallel = YES;
 				LastUpgradeCheck = 2700;
 				TargetAttributes = {
+					151FCAA4E5B133E95DD98A24 = {
+						DevelopmentTeam = KY478X48U7;
+						ProvisioningStyle = Automatic;
+					};
 					2B60B1CDD476FC498FF1A692 = {
 						DevelopmentTeam = KY478X48U7;
 						ProvisioningStyle = Automatic;
@@ -352,6 +406,7 @@
 			targets = (
 				DE9328FFA861B5F83F42F337 /* CitizenshipTest */,
 				2B60B1CDD476FC498FF1A692 /* CitizenshipTestUITests */,
+				151FCAA4E5B133E95DD98A24 /* CitizenshipTestTests */,
 			);
 		};
 /* End PBXProject section */
@@ -363,14 +418,24 @@
 			files = (
 				BE5DFF39631A85729CCC1E15 /* Assets.xcassets in Resources */,
 				6FCEBD12FFBB71A3462180E4 /* executive.json in Resources */,
+				D61D0CE4517914FC07E36286 /* federal.json in Resources */,
 				50CB7C8BD2E6A66260439694 /* governors.json in Resources */,
 				6BCF3BC023415A7D9A5595A5 /* legislators-current.json in Resources */,
+				24E2B1DB459E5B8BC48F6272 /* snapshots.json in Resources */,
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 		};
 /* End PBXResourcesBuildPhase section */
 
 /* Begin PBXSourcesBuildPhase section */
+		111DEA776A02CDC93F24D82C /* Sources */ = {
+			isa = PBXSourcesBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+				B38E3B8AF1CC04FF1ED4DAF0 /* LegislatorStoreTests.swift in Sources */,
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
 		66856E2B11C656510E8E3B66 /* Sources */ = {
 			isa = PBXSourcesBuildPhase;
 			buildActionMask = 2147483647;
@@ -392,6 +457,8 @@
 				71853FB11139A88B58FB5C29 /* InfoCardView.swift in Sources */,
 				6C94AE7FDC640A981A34A4B3 /* Legislator.swift in Sources */,
 				EA6371BAF82723C42B4A1488 /* LegislatorStore.swift in Sources */,
+				29AB66B8A6DA4B690D070AB6 /* OfficeTerm.swift in Sources */,
+				1778550F37D07D3D23918DA5 /* OfficialsSource.swift in Sources */,
 				C3C427C854FB38612028B9D8 /* PracticeQuestionView.swift in Sources */,
 				533803002CE881940DB637E2 /* PracticeResultsView.swift in Sources */,
 				915DDF5FD014DB5939111063 /* PracticeTestView.swift in Sources */,
@@ -422,6 +489,11 @@
 /* End PBXSourcesBuildPhase section */
 
 /* Begin PBXTargetDependency section */
+		14F80D4D95CD4CA2870862D3 /* PBXTargetDependency */ = {
+			isa = PBXTargetDependency;
+			target = DE9328FFA861B5F83F42F337 /* CitizenshipTest */;
+			targetProxy = A2987F1EB4E179088707A801 /* PBXContainerItemProxy */;
+		};
 		282F9A914A2498C5CDC42FF7 /* PBXTargetDependency */ = {
 			isa = PBXTargetDependency;
 			target = DE9328FFA861B5F83F42F337 /* CitizenshipTest */;
@@ -517,7 +589,7 @@
 					"$(inherited)",
 					"@executable_path/Frameworks",
 				);
-				MARKETING_VERSION = 1.3;
+				MARKETING_VERSION = 1.4;
 				OTHER_LDFLAGS = "-weak_framework FoundationModels";
 				PRODUCT_BUNDLE_IDENTIFIER = com.badriram.citizenready;
 				PRODUCT_NAME = "US Civics Ready";
@@ -603,6 +675,25 @@
 			};
 			name = Release;
 		};
+		840F71688460BF57E7363006 /* Release */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				BUNDLE_LOADER = "$(TEST_HOST)";
+				CODE_SIGN_STYLE = Automatic;
+				DEVELOPMENT_TEAM = KY478X48U7;
+				GENERATE_INFOPLIST_FILE = YES;
+				LD_RUNPATH_SEARCH_PATHS = (
+					"$(inherited)",
+					"@executable_path/Frameworks",
+					"@loader_path/Frameworks",
+				);
+				PRODUCT_BUNDLE_IDENTIFIER = com.badriram.citizenready.tests;
+				SDKROOT = iphoneos;
+				TARGETED_DEVICE_FAMILY = "1,2";
+				TEST_HOST = "$(BUILT_PRODUCTS_DIR)/US Civics Ready.app/US Civics Ready";
+			};
+			name = Release;
+		};
 		D5768C3805EE935F74599751 /* Debug */ = {
 			isa = XCBuildConfiguration;
 			buildSettings = {
@@ -626,13 +717,32 @@
 					"$(inherited)",
 					"@executable_path/Frameworks",
 				);
-				MARKETING_VERSION = 1.3;
+				MARKETING_VERSION = 1.4;
 				OTHER_LDFLAGS = "-weak_framework FoundationModels";
 				PRODUCT_BUNDLE_IDENTIFIER = com.badriram.citizenready;
 				PRODUCT_NAME = "US Civics Ready";
 				SDKROOT = iphoneos;
 				SWIFT_EMIT_LOC_STRINGS = YES;
 				TARGETED_DEVICE_FAMILY = "1,2";
+			};
+			name = Debug;
+		};
+		F1DE737D247FD35CB06E183D /* Debug */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				BUNDLE_LOADER = "$(TEST_HOST)";
+				CODE_SIGN_STYLE = Automatic;
+				DEVELOPMENT_TEAM = KY478X48U7;
+				GENERATE_INFOPLIST_FILE = YES;
+				LD_RUNPATH_SEARCH_PATHS = (
+					"$(inherited)",
+					"@executable_path/Frameworks",
+					"@loader_path/Frameworks",
+				);
+				PRODUCT_BUNDLE_IDENTIFIER = com.badriram.citizenready.tests;
+				SDKROOT = iphoneos;
+				TARGETED_DEVICE_FAMILY = "1,2";
+				TEST_HOST = "$(BUILT_PRODUCTS_DIR)/US Civics Ready.app/US Civics Ready";
 			};
 			name = Debug;
 		};
@@ -672,6 +782,15 @@
 			buildConfigurations = (
 				25D6F3115C5992CAC3E835B0 /* Debug */,
 				5AECB8822580230738255E36 /* Release */,
+			);
+			defaultConfigurationIsVisible = 0;
+			defaultConfigurationName = Debug;
+		};
+		D4EA923EAE49F1D9560E75B6 /* Build configuration list for PBXNativeTarget "CitizenshipTestTests" */ = {
+			isa = XCConfigurationList;
+			buildConfigurations = (
+				F1DE737D247FD35CB06E183D /* Debug */,
+				840F71688460BF57E7363006 /* Release */,
 			);
 			defaultConfigurationIsVisible = 0;
 			defaultConfigurationName = Debug;

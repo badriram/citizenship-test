@@ -48,7 +48,12 @@ final class QuizEngine {
         self.selectedState = state
         self.legislatorStore = legislatorStore
         self.district = district
-        self.questions = Array(allQuestions.shuffled().prefix(Self.totalQuestions))
+        // An office with no confirmed holder has no answer to grade against.
+        let gradable = allQuestions.filter { question in
+            guard let office = question.federalOffice, let legislatorStore else { return true }
+            return legislatorStore.holder(of: office) != .unconfirmed
+        }
+        self.questions = Array(gradable.shuffled().prefix(Self.totalQuestions))
     }
 
     func submitAnswer(_ answer: String) {

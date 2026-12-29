@@ -1,5 +1,6 @@
 import Foundation
 
+/// Current officials, from files bundled with the app, cached on disk, and checked daily.
 @Observable
 final class LegislatorStore {
     private(set) var senators: [String: [String]] = [:]       // state code → [names]
@@ -7,45 +8,84 @@ final class LegislatorStore {
     private(set) var president: String?
     private(set) var vicePresident: String?
     private(set) var governors: [String: String] = [:]          // state code → name
+    /// When every source was last confirmed current; nil until each has succeeded once.
     private(set) var lastRefreshed: Date?
     private(set) var isLoading = false
     private(set) var loadError: String?
 
-    private static let legislatorsURL = URL(string: "https://unitedstates.github.io/congress-legislators/legislators-current.json")!
-    private static let executiveURL = URL(string: "https://unitedstates.github.io/congress-legislators/executive.json")!
-    // Governors are not in congress-legislators; this file is maintained in the app's own repo.
-    private static let governorsURL = URL(string: "https://raw.githubusercontent.com/badriram/citizenship-test/main/data/governors.json")!
-    private static let staleDays = 14
+    private var publishedSpeaker: OfficeTerm?
+    private var feedSpeaker: OfficeTerm?
+    private var chiefJustice: OfficeTerm?
+
+    typealias Fetch = @Sendable (URLRequest) async throws -> (Data, URLResponse)
+
+    private static let checkInterval: TimeInterval = 24 * 60 * 60
+
+    @ObservationIgnored private let bundledURL: (String) -> URL?
+    @ObservationIgnored private let cacheDirectory: URL?
+    @ObservationIgnored private let defaults: UserDefaults
+    @ObservationIgnored private let fetch: Fetch
+    @ObservationIgnored private let now: () -> Date
 
     // Single in-flight refresh, so rapid successive callers coalesce onto one
     // download instead of each starting their own.
     @ObservationIgnored private var refreshTask: Task<Void, Never>?
+    @ObservationIgnored private var hasLoadedLocal = false
+    /// Sources whose cached file is what is showing now, so "not modified" needs no reload.
+    @ObservationIgnored private var showingCache: Set<OfficialsSource> = []
 
-    // MARK: - Public API
-
-    func loadBundled() {
-        if let legURL = Bundle.main.url(forResource: "legislators-current", withExtension: "json") {
-            loadLegislators(from: legURL)
-        }
-        if let exURL = Bundle.main.url(forResource: "executive", withExtension: "json") {
-            loadExecutive(from: exURL)
-        }
-        if let govURL = Bundle.main.url(forResource: "governors", withExtension: "json") {
-            loadGovernors(from: govURL)
-        }
+    init(
+        bundledURL: @escaping (String) -> URL? = { Bundle.main.url(forResource: $0, withExtension: "json") },
+        cacheDirectory: URL? = try? FileManager.default.url(for: .cachesDirectory, in: .userDomainMask, appropriateFor: nil, create: true),
+        defaults: UserDefaults = .standard,
+        fetch: @escaping Fetch = { try await URLSession.shared.data(for: $0) },
+        now: @escaping () -> Date = Date.init
+    ) {
+        self.bundledURL = bundledURL
+        self.cacheDirectory = cacheDirectory
+        self.defaults = defaults
+        self.fetch = fetch
+        self.now = now
     }
 
+    // MARK: - Loading
+
+    /// Shows the newer of the bundled and cached copy of each file. No network.
     @MainActor
-    func refreshIfNeeded() async {
+    func loadLocal() {
+        hasLoadedLocal = true
+        let today = now().isoDay
+        for source in OfficialsSource.allCases {
+            let bundled = bundledURL(source.fileName).flatMap { try? Data(contentsOf: $0) }
+            let cached = cachedFile(source).flatMap { try? Data(contentsOf: $0) }
+
+            if let cached, cacheIsCurrent(source, cached: cached, bundled: bundled),
+               let payload = source.parse(cached, today: today) {
+                apply(payload)
+                showingCache.insert(source)
+            } else if let bundled, let payload = source.parse(bundled, today: today) {
+                apply(payload)
+                showingCache.remove(source)
+            }
+        }
+        updateLastRefreshed()
+    }
+
+    /// Checks every source not confirmed in the last day, or all of them when forced.
+    @MainActor
+    func refreshIfNeeded(force: Bool = false) async {
+        if !hasLoadedLocal { loadLocal() }
+
         // Join an already-running refresh rather than launching a duplicate.
         if let inFlight = refreshTask {
             await inFlight.value
             return
         }
-        guard shouldRefresh else { return }
+        let due = OfficialsSource.allCases.filter { force || isDue($0) }
+        guard !due.isEmpty else { return }
 
         let task = Task { @MainActor in
-            await performRefresh()
+            await performRefresh(due)
         }
         refreshTask = task
         await task.value
@@ -53,43 +93,99 @@ final class LegislatorStore {
     }
 
     @MainActor
-    private func performRefresh() async {
+    private func performRefresh(_ sources: [OfficialsSource]) async {
         isLoading = true
         loadError = nil
         defer { isLoading = false }
 
-        // Independent of the legislator feed: one source failing must not hold back the other.
-        if (try? await fetchAndCache(from: Self.governorsURL, cacheFileName: "governors.json")) != nil,
-           let govFile = cachedFileURL(named: "governors.json") {
-            loadGovernors(from: govFile)
-        } else if let govFile = cachedFileURL(named: "governors.json") {
-            loadGovernors(from: govFile)
+        // Side by side and independent: a source that fails keeps its current data and stays
+        // due, so it is retried on the next launch or return to the app.
+        let failed = await withTaskGroup(of: Bool.self) { group in
+            for source in sources {
+                group.addTask { @MainActor in
+                    do {
+                        try await self.check(source)
+                        return false
+                    } catch {
+                        return true
+                    }
+                }
+            }
+            return await group.contains(true)
+        }
+        if failed {
+            loadError = "Couldn't check everything for updates. Showing saved data."
+        }
+        updateLastRefreshed()
+    }
+
+    @MainActor
+    private func check(_ source: OfficialsSource) async throws {
+        // The system cache would answer "not modified" itself; the ETag is ours to manage.
+        var request = URLRequest(url: source.url, cachePolicy: .reloadIgnoringLocalCacheData, timeoutInterval: 30)
+        let cached = cachedFile(source)
+        if cached != nil, let etag = defaults.string(forKey: etagKey(source)) {
+            request.setValue(etag, forHTTPHeaderField: "If-None-Match")
         }
 
-        do {
-            try await fetchAndCache(from: Self.legislatorsURL, cacheFileName: "legislators-current.json")
-            try await fetchAndCache(from: Self.executiveURL, cacheFileName: "executive.json")
+        let today = now().isoDay
+        let (data, response) = try await fetch(request)
+        guard let response = response as? HTTPURLResponse else { throw URLError(.badServerResponse) }
 
-            if let legFile = cachedFileURL(named: "legislators-current.json") {
-                loadLegislators(from: legFile)
+        switch response.statusCode {
+        case 200:
+            guard let payload = await Self.parse(source, data, today: today) else {
+                throw URLError(.cannotParseResponse)
             }
-            if let exFile = cachedFileURL(named: "executive.json") {
-                loadExecutive(from: exFile)
+            apply(payload)
+            showingCache.remove(source)
+            // Without an ETag the next check downloads in full, so a failed write heals itself.
+            defaults.removeObject(forKey: etagKey(source))
+            try writeCache(data, for: source)
+            showingCache.insert(source)
+            if let etag = response.value(forHTTPHeaderField: "ETag") {
+                defaults.set(etag, forKey: etagKey(source))
             }
+        case 304:
+            if !showingCache.contains(source) {
+                guard let cached, let saved = try? Data(contentsOf: cached),
+                      let payload = await Self.parse(source, saved, today: today) else {
+                    defaults.removeObject(forKey: etagKey(source))
+                    throw URLError(.cannotParseResponse)
+                }
+                apply(payload)
+                showingCache.insert(source)
+            }
+        default:
+            throw URLError(.badServerResponse)
+        }
+        defaults.set(now(), forKey: checkedKey(source))
+    }
 
-            lastRefreshed = Date()
-            UserDefaults.standard.set(Date(), forKey: "legislatorLastRefreshed")
-        } catch {
-            loadError = error.localizedDescription
-            // Try loading from cache as fallback
-            if let legFile = cachedFileURL(named: "legislators-current.json") {
-                loadLegislators(from: legFile)
-            }
-            if let exFile = cachedFileURL(named: "executive.json") {
-                loadExecutive(from: exFile)
-            }
+    /// Off the main actor: the legislator file is over a megabyte.
+    private nonisolated static func parse(_ source: OfficialsSource, _ data: Data, today: String) async -> OfficialsSource.Payload? {
+        await Task.detached { source.parse(data, today: today) }.value
+    }
+
+    @MainActor
+    private func apply(_ payload: OfficialsSource.Payload) {
+        switch payload {
+        case .governors(let names):
+            governors = names
+        case .federal(let speaker, let justice):
+            publishedSpeaker = speaker
+            chiefJustice = justice
+        case .executive(let newPresident, let newVicePresident):
+            president = newPresident
+            vicePresident = newVicePresident
+        case .legislators(let newSenators, let newRepresentatives, let speaker):
+            senators = newSenators
+            representatives = newRepresentatives
+            feedSpeaker = speaker
         }
     }
+
+    // MARK: - Lookups
 
     func senatorsForState(_ stateCode: String) -> [String] {
         if let live = senators[stateCode], !live.isEmpty {
@@ -116,87 +212,112 @@ final class LegislatorStore {
             .map { $0.value }
     }
 
-    // MARK: - Private
-
-    private var shouldRefresh: Bool {
-        guard let last = UserDefaults.standard.object(forKey: "legislatorLastRefreshed") as? Date else {
-            return true
+    func holder(of office: FederalOffice) -> Officeholder {
+        // Evaluated on every read, so a term that ends while the app is open stops counting.
+        let today = now().isoDay
+        switch office {
+        case .president: return president.map(Officeholder.named) ?? .unknown
+        case .vicePresident: return vicePresident.map(Officeholder.named) ?? .unknown
+        case .speakerOfHouse: return .resolve(published: publishedSpeaker, feed: feedSpeaker, today: today)
+        case .chiefJustice: return .resolve(published: chiefJustice, today: today)
         }
-        let daysSince = Calendar.current.dateComponents([.day], from: last, to: Date()).day ?? Int.max
-        return daysSince >= Self.staleDays
     }
 
-    private func loadLegislators(from url: URL) {
-        guard let data = try? Data(contentsOf: url) else { return }
-        guard let records = try? JSONDecoder().decode([LegislatorRecord].self, from: data) else { return }
-
-        var newSenators: [String: [String]] = [:]
-        var newReps: [String: String] = [:]
-
-        for record in records {
-            guard let term = record.currentTerm, let state = term.state else { continue }
-
-            if term.isSenator {
-                newSenators[state, default: []].append(record.displayName)
-            } else if term.isRepresentative {
-                let district = term.district ?? 0
-                let key = "\(state)-\(district)"
-                newReps[key] = record.displayName
-            }
-        }
-
-        self.senators = newSenators
-        self.representatives = newReps
-    }
-
-    private func loadExecutive(from url: URL) {
-        guard let data = try? Data(contentsOf: url) else { return }
-        guard let records = try? JSONDecoder().decode([ExecutiveRecord].self, from: data) else { return }
-
-        let today = Date()
-        for record in records {
-            guard let term = record.currentTerm, let endDate = term.endDate, endDate > today else { continue }
-            if term.isPresident {
-                self.president = record.displayName
-            } else if term.isVicePresident {
-                self.vicePresident = record.displayName
+    func displayName(of office: FederalOffice) -> String {
+        switch holder(of: office) {
+        case .named(let name): return name
+        case .unconfirmed: return "To be confirmed — see uscis.gov/citizenship/testupdates"
+        case .unknown:
+            switch office {
+            case .president: return federalData.president
+            case .vicePresident: return federalData.vicePresident
+            case .speakerOfHouse: return federalData.speakerOfHouse
+            case .chiefJustice: return federalData.chiefJustice
             }
         }
     }
 
-    private func loadGovernors(from url: URL) {
-        guard let data = try? Data(contentsOf: url),
-              let file = try? JSONDecoder().decode(GovernorsFile.self, from: data) else { return }
-        let names = file.governors.filter { !$0.value.trimmingCharacters(in: .whitespaces).isEmpty }
-        // A truncated or hand-mangled file should not replace a complete one.
-        guard names.count >= 50 else { return }
-        self.governors = names
+    /// `standard` is the hand-written answer list, which has the variants USCIS accepts. It is
+    /// used for as long as it names the person now in office.
+    func answers(for office: FederalOffice, standard: [String]) -> [String] {
+        guard holder(of: office) != .unknown else { return standard }
+        let current = displayName(of: office)
+        return standard.contains { Self.nameKey($0) == Self.nameKey(current) } ? standard : [current]
     }
 
-    private nonisolated func fetchAndCache(from remoteURL: URL, cacheFileName: String) async throws {
-        let (data, response) = try await URLSession.shared.data(from: remoteURL)
-        guard let httpResponse = response as? HTTPURLResponse, httpResponse.statusCode == 200 else {
-            throw URLError(.badServerResponse)
+    // "J.D. Vance" and "JD Vance" are one person; "Dusty Johnson" and "Mike Johnson" are not.
+    private static func nameKey(_ name: String) -> String {
+        name.lowercased().filter { $0.isLetter || $0 == " " }
+    }
+
+    // MARK: - Freshness
+
+    private func etagKey(_ source: OfficialsSource) -> String { "officials.\(source.rawValue).etag" }
+    private func checkedKey(_ source: OfficialsSource) -> String { "officials.\(source.rawValue).checked" }
+
+    private func isDue(_ source: OfficialsSource) -> Bool {
+        guard cachedFile(source) != nil,
+              let last = defaults.object(forKey: checkedKey(source)) as? Date else { return true }
+        let age = now().timeIntervalSince(last)
+        // Negative when the clock was moved back; do not wait for it to catch up.
+        return age < 0 || age >= Self.checkInterval
+    }
+
+    private func updateLastRefreshed() {
+        let dates = OfficialsSource.allCases.compactMap { defaults.object(forKey: checkedKey($0)) as? Date }
+        lastRefreshed = dates.count == OfficialsSource.allCases.count ? dates.min() : nil
+    }
+
+    /// False when an app update shipped data newer than what an older version had cached.
+    private func cacheIsCurrent(_ source: OfficialsSource, cached: Data, bundled: Data?) -> Bool {
+        guard let bundled else { return true }
+        switch source {
+        case .governors, .federal:
+            guard let bundledDay = OfficialsSource.updatedDay(in: bundled) else { return true }
+            return (OfficialsSource.updatedDay(in: cached) ?? "") >= bundledDay
+        case .executive, .legislators:
+            // These carry no date. Compare when each copy was last known to match the source.
+            guard let snapshot = snapshotDate else { return true }
+            guard let confirmed = defaults.object(forKey: checkedKey(source)) as? Date ?? cachedFileDate(source) else {
+                return false
+            }
+            return confirmed >= snapshot
         }
-        let cacheDir = try FileManager.default.url(for: .cachesDirectory, in: .userDomainMask, appropriateFor: nil, create: true)
-        let fileURL = cacheDir.appendingPathComponent(cacheFileName)
+    }
+
+    /// When Tools/snapshots/refresh.py fetched the bundled legislator and executive files.
+    private var snapshotDate: Date? {
+        struct Snapshots: Decodable { let fetched: Date }
+        let decoder = JSONDecoder()
+        decoder.dateDecodingStrategy = .iso8601
+        return bundledURL("snapshots")
+            .flatMap { try? Data(contentsOf: $0) }
+            .flatMap { try? decoder.decode(Snapshots.self, from: $0) }?.fetched
+    }
+
+    // MARK: - Disk cache
+
+    private func cacheURL(_ source: OfficialsSource) -> URL? {
+        cacheDirectory?.appendingPathComponent("\(source.fileName).json")
+    }
+
+    private func cachedFile(_ source: OfficialsSource) -> URL? {
+        cacheURL(source).flatMap { FileManager.default.fileExists(atPath: $0.path) ? $0 : nil }
+    }
+
+    /// Version 1.3 cached these files without recording when, but the file's own date says.
+    private func cachedFileDate(_ source: OfficialsSource) -> Date? {
+        cachedFile(source).flatMap {
+            try? FileManager.default.attributesOfItem(atPath: $0.path)[.modificationDate] as? Date
+        }
+    }
+
+    private func writeCache(_ data: Data, for source: OfficialsSource) throws {
+        guard let fileURL = cacheURL(source) else { throw CocoaError(.fileNoSuchFile) }
         try data.write(to: fileURL, options: .atomic)
         try FileManager.default.setAttributes(
             [.protectionKey: FileProtectionType.complete],
             ofItemAtPath: fileURL.path
         )
     }
-
-    private func cachedFileURL(named name: String) -> URL? {
-        guard let cacheDir = try? FileManager.default.url(for: .cachesDirectory, in: .userDomainMask, appropriateFor: nil, create: false) else {
-            return nil
-        }
-        let fileURL = cacheDir.appendingPathComponent(name)
-        return FileManager.default.fileExists(atPath: fileURL.path) ? fileURL : nil
-    }
-}
-
-private struct GovernorsFile: Decodable {
-    let updated: String
-    let governors: [String: String]
 }

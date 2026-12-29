@@ -26,7 +26,11 @@ targets:
         buildPhase: resources
       - path: CitizenshipTest/Resources/executive.json
         buildPhase: resources
+      - path: CitizenshipTest/Resources/snapshots.json
+        buildPhase: resources
       - path: data/governors.json
+        buildPhase: resources
+      - path: data/federal.json
         buildPhase: resources
     settings:
       base:
@@ -40,7 +44,7 @@ targets:
         INFOPLIST_KEY_NSLocationWhenInUseUsageDescription: "Used to determine your congressional district for practice questions"
         PRODUCT_BUNDLE_IDENTIFIER: com.badriram.citizenready
         PRODUCT_NAME: "US Civics Ready"
-        MARKETING_VERSION: "1.3"
+        MARKETING_VERSION: "1.4"
         CURRENT_PROJECT_VERSION: "2"
         ASSETCATALOG_COMPILER_APPICON_NAME: AppIcon
         ASSETCATALOG_COMPILER_GLOBAL_ACCENT_COLOR_NAME: AccentColor
@@ -51,6 +55,7 @@ targets:
         DEVELOPMENT_TEAM: KY478X48U7
     scheme:
       testTargets:
+        - CitizenshipTestTests
         - CitizenshipTestUITests
     entitlements:
       path: CitizenshipTest/CitizenshipTest.entitlements
@@ -73,5 +78,21 @@ targets:
         GENERATE_INFOPLIST_FILE: YES
         PRODUCT_BUNDLE_IDENTIFIER: com.badriram.citizenready.uitests
         TEST_TARGET_NAME: CitizenshipTest
+        CODE_SIGN_STYLE: Automatic
+        DEVELOPMENT_TEAM: KY478X48U7
+
+  CitizenshipTestTests:
+    type: bundle.unit-test
+    platform: iOS
+    sources:
+      - path: CitizenshipTestTests
+    dependencies:
+      - target: CitizenshipTest
+    settings:
+      base:
+        GENERATE_INFOPLIST_FILE: YES
+        PRODUCT_BUNDLE_IDENTIFIER: com.badriram.citizenready.tests
+        TEST_HOST: "$(BUILT_PRODUCTS_DIR)/US Civics Ready.app/US Civics Ready"
+        BUNDLE_LOADER: "$(TEST_HOST)"
         CODE_SIGN_STYLE: Automatic
         DEVELOPMENT_TEAM: KY478X48U7

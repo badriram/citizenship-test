@@ -6,12 +6,11 @@ struct ExecutiveRecord: Codable {
     let bio: ExecutiveBio
     let terms: [ExecutiveTerm]
 
-    var currentTerm: ExecutiveTerm? {
-        let today = Date()
-        return terms.last { term in
-            guard let end = term.endDate else { return false }
-            return end > today
-        } ?? terms.last
+    /// The term being served on `today`, else the last one served: the feed can lag a few days
+    /// behind a new term. A term that has not started yet never counts.
+    func currentTerm(on today: String) -> ExecutiveTerm? {
+        let started = terms.filter { $0.start <= today }
+        return started.last { $0.end > today } ?? started.last
     }
 
     var displayName: String {
@@ -53,12 +52,6 @@ struct ExecutiveTerm: Codable {
     let end: String
     let party: String?
     let how: String?
-
-    var endDate: Date? {
-        let formatter = DateFormatter()
-        formatter.dateFormat = "yyyy-MM-dd"
-        return formatter.date(from: end)
-    }
 
     var isPresident: Bool { type == "prez" }
     var isVicePresident: Bool { type == "viceprez" }
