@@ -1,6 +1,6 @@
 {
   "updated": "2026-12-29",
-  "source": "Hand-maintained. Weekly check against Wikidata: .github/workflows/governors-check.yml",
+  "source": "Hand-maintained. Daily check against Open States and Wikidata: .github/workflows/governors-check.yml",
   "note": "DC lists the Mayor. Keys are USPS codes.",
   "governors": {
     "AK": "Jonathan Kreiss-Tomkins",

@@ -89,6 +89,12 @@ Answers are accepted if EITHER matcher succeeds:
 Questions with `stateSpecific` key (`.senators`, `.governor`, `.capital`, `.representative`) resolve answers via:
 - `answersForState(_:legislators:district:)` — prefers live LegislatorStore data, falls back to StatesData
 
+### Governor check
+`.github/workflows/governors-check.yml` runs daily (23:17 UTC). `Tools/governors/check.py` compares every state, DC and Puerto Rico in `data/governors.json` with Open States, using Wikidata as a second opinion and as the only check for AS, GU, MP and VI. `Tools/governors/publish.sh` then opens or updates one pull request (branch `governors-update`) for governors already in office, and one issue for anything unsettled. A person merges.
+- Tests: `pip install -r Tools/governors/requirements.txt` in a venv, then `python3 Tools/governors/test_check.py` (needs `jq`)
+- Opening pull requests needs the repo setting "Allow GitHub Actions to create and approve pull requests"; without it the issue links to the pushed branch
+- Upstream names are untrusted: they must pass `valid_name()` and never go into a shell command
+
 ## Things to Watch
 
 - `DistrictSelectorView.swift` and `StateSelectorView.swift` exist as files but are unused (their functionality is inlined into HomeView)
