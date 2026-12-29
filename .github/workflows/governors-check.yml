@@ -1,43 +1,59 @@
 name: Governors check
 
-# data/governors.json is read live by the iOS app and the web study page.
-# This only raises an issue; a person verifies and edits the file.
+# data/governors.json is read live by the iOS app and the web study page, so nothing here
+# merges: the job opens a pull request or an issue, and a person decides.
 on:
   schedule:
-    - cron: "17 14 * * 1"   # Mondays 14:17 UTC
+    - cron: "17 23 * * *"   # Daily, once a noon swearing-in is over in every state
   workflow_dispatch:
 
-permissions:
-  contents: read
-  issues: write
+permissions: {}
+
+concurrency:
+  group: governors-check
 
 jobs:
   check:
-    runs-on: ubuntu-latest
+    if: github.ref == 'refs/heads/main'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    permissions:
+      contents: write        # push the governors-update branch
+      issues: write
+      pull-requests: write
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          fetch-depth: 0     # merging main into an open pull request needs history
+          persist-credentials: false
 
-      - name: Compare against Wikidata
-        id: check
+      - name: Install PyYAML
         run: |
-          set +e
-          python3 Tools/governors/check.py > report.md
-          echo "status=$?" >> "$GITHUB_OUTPUT"
-          cat report.md
+          python3 -m venv "$RUNNER_TEMP/venv"
+          "$RUNNER_TEMP/venv/bin/pip" install --quiet --only-binary :all: --require-hashes -r Tools/governors/requirements.txt
 
-      - name: Open or update issue
-        if: steps.check.outputs.status == '1'
+      - name: Fetch Open States executives
+        run: |
+          git -c core.symlinks=false clone --quiet --depth 1 --filter=blob:none --no-checkout \
+            https://github.com/openstates/people "$RUNNER_TEMP/open-states"
+          cd "$RUNNER_TEMP/open-states"
+          git config core.symlinks false
+          git sparse-checkout set --no-cone '/data/*/executive/'
+          git checkout --quiet
+
+      - name: Compare
+        run: |
+          git show origin/governors-update:data/governors.json > "$RUNNER_TEMP/previous.json" 2>/dev/null \
+            || rm -f "$RUNNER_TEMP/previous.json"
+          "$RUNNER_TEMP/venv/bin/python" Tools/governors/check.py \
+            --open-states "$RUNNER_TEMP/open-states" \
+            --previous "$RUNNER_TEMP/previous.json" \
+            --out "$RUNNER_TEMP/out"
+
+      - name: Open or update the pull request and issue
         env:
           GH_TOKEN: ${{ github.token }}
-        run: |
-          title="Governor changes to review"
-          existing=$(gh issue list --state open --search "in:title \"$title\"" --json number --jq '.[0].number')
-          if [ -n "$existing" ]; then
-            gh issue comment "$existing" --body-file report.md
-          else
-            gh issue create --title "$title" --body-file report.md
-          fi
+        run: Tools/governors/publish.sh "$RUNNER_TEMP/out"
 
-      - name: Fail on query error
-        if: steps.check.outputs.status != '0' && steps.check.outputs.status != '1'
-        run: exit 1
+      - name: Fail if Wikidata was unreachable
+        run: test ! -e "$RUNNER_TEMP/out/incomplete"
