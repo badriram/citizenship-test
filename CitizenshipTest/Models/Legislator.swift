@@ -5,13 +5,18 @@ struct LegislatorRecord: Codable {
     let name: LegislatorName
     let bio: LegislatorBio
     let terms: [LegislatorTerm]
+    let leadershipRoles: [LeadershipRole]?
 
-    var currentTerm: LegislatorTerm? {
-        let today = Date()
-        return terms.last { term in
-            guard let end = term.endDate else { return false }
-            return end > today
-        } ?? terms.last
+    enum CodingKeys: String, CodingKey {
+        case id, name, bio, terms
+        case leadershipRoles = "leadership_roles"
+    }
+
+    /// The term being served on `today`, else the last one served: the feed can lag a few days
+    /// behind a new term. A term that has not started yet never counts.
+    func currentTerm(on today: String) -> LegislatorTerm? {
+        let started = terms.filter { $0.start <= today }
+        return started.last { $0.end > today } ?? started.last
     }
 
     var displayName: String {
@@ -58,12 +63,12 @@ struct LegislatorTerm: Codable {
         case stateRank = "state_rank"
     }
 
-    var endDate: Date? {
-        let formatter = DateFormatter()
-        formatter.dateFormat = "yyyy-MM-dd"
-        return formatter.date(from: end)
-    }
-
     var isSenator: Bool { type == "sen" }
     var isRepresentative: Bool { type == "rep" }
+}
+
+struct LeadershipRole: Codable {
+    let title: String?
+    let start: String?
+    let end: String?
 }

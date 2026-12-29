@@ -13,13 +13,16 @@ struct Question: Identifiable, Hashable {
     let text: String
     let answers: [String]
     let stateSpecific: StateAnswerKey?
+    /// Set when the answer is whoever holds this office now.
+    let federalOffice: FederalOffice?
 
-    init(id: Int, category: QuestionCategory, text: String, answers: [String], stateSpecific: StateAnswerKey? = nil) {
+    init(id: Int, category: QuestionCategory, text: String, answers: [String], stateSpecific: StateAnswerKey? = nil, federalOffice: FederalOffice? = nil) {
         self.id = id
         self.category = category
         self.text = text
         self.answers = answers
         self.stateSpecific = stateSpecific
+        self.federalOffice = federalOffice
     }
 
     func answersForState(_ state: StateInfo?) -> [String] {
@@ -33,6 +36,9 @@ struct Question: Identifiable, Hashable {
     }
 
     func answersForState(_ state: StateInfo?, legislators: LegislatorStore?, district: Int?) -> [String] {
+        if let federalOffice, let legislators {
+            return legislators.answers(for: federalOffice, standard: answers)
+        }
         guard let key = stateSpecific, let state = state else { return answers }
         switch key {
         case .senators:

@@ -10,6 +10,12 @@ xcodegen generate
 
 # Build
 xcodebuild -project CitizenshipTest.xcodeproj -scheme CitizenshipTest -destination 'platform=iOS Simulator,name=iPhone 17' build
+
+# Unit tests
+make test
+
+# Before a release: refresh the bundled legislator and executive files
+make snapshots
 ```
 
 - Requires Xcode 16+ with iOS 17+ SDK
@@ -34,13 +40,15 @@ CitizenshipTest/
 │   ├── StateInfo.swift          # State struct (id, name, capital, governor, senators)
 │   ├── FederalInfo.swift        # Federal officials struct
 │   ├── Legislator.swift         # Codable structs for congress-legislators JSON
-│   └── Executive.swift          # Codable structs for executive.json
+│   ├── Executive.swift          # Codable structs for executive.json
+│   └── OfficeTerm.swift         # Dated office terms; resolves who is Speaker / Chief Justice
 ├── Data/
 │   ├── QuestionsData.swift      # 128 hardcoded USCIS questions
 │   ├── StatesData.swift         # 50 states + DC with governors, capitals, senators (fallback data)
-│   └── FederalData.swift        # Hardcoded president, VP, speaker, chief justice
+│   └── FederalData.swift        # President, VP, speaker, chief justice (last fallback only)
 ├── Services/
-│   ├── LegislatorStore.swift    # @Observable — loads/caches/refreshes legislator data from GitHub
+│   ├── LegislatorStore.swift    # @Observable — loads/caches/refreshes officials, one source at a time
+│   ├── OfficialsSource.swift    # The four source files: URL, validation, parsing
 │   ├── DistrictResolver.swift   # @Observable — CoreLocation + Census Geocoder API for district lookup
 │   ├── AnswerMatcher.swift      # Fuzzy answer matching (stop words, stem matching, abbreviations)
 │   ├── SemanticMatcher.swift    # NLEmbedding cosine similarity matching (threshold 0.70)
@@ -60,19 +68,24 @@ CitizenshipTest/
 │   └── String+FuzzyMatch.swift  # normalized(), words(), levenshteinDistance(), extractCapitalizedNames()
 └── Resources/
     ├── Assets.xcassets
-    ├── legislators-current.json # Bundled snapshot from congress-legislators (538 records)
-    └── executive.json           # Bundled snapshot from congress-legislators
+    ├── legislators-current.json # Bundled snapshot from congress-legislators 
+    ├── executive.json           # Bundled snapshot from congress-legislators
+    └── snapshots.json           # When those two were fetched; written by make snapshots
 ```
 
 ## Key Design Decisions
 
 ### Live Legislator Data
-- **Offline-first**: Bundled JSON loads synchronously at app launch. Network refresh is async background.
-- **Fallback chain**: Network → Disk cache (Caches/) → Bundle → StatesData.swift (hardcoded)
-- **Staleness**: Refreshes from GitHub if >14 days since last fetch
-- **Sources**: `unitedstates.github.io/congress-legislators/legislators-current.json` and `executive.json`
-- **Governors**: `data/governors.json` in this repo (not in congress-legislators), fetched from raw.githubusercontent.com on `main` by both the iOS app and the vericall-platform web study page, and bundled in the app. Hand-maintained; `.github/workflows/governors-check.yml` opens an issue weekly when Wikidata (P39 position held) shows a newer governor. Edit the file and bump `updated` when one is sworn in.
-- **Speaker/Chief Justice/capitals**: Stay hardcoded
+- **Offline-first**: The newer of the bundled and cached copy of each file loads at launch. The network check is async and never blocks.
+- **Fallback chain**: Network → newer of disk cache (Caches/) and bundle → StatesData.swift / FederalData.swift (hardcoded)
+- **Cache vs bundle**: `governors.json` and `federal.json` compare their `updated` dates; the congress-legislators files carry no date, so the cache's last successful check is compared with `snapshots.json`. An app update can ship newer data than an old cache.
+- **Checks**: Each source is checked when its last success is over a day old, at launch and on every return to the foreground. The refresh button always checks. Requests send the stored ETag, so an unchanged file costs a 304. A failed source keeps its data and is retried at the next launch or foreground.
+- **Validation**: `OfficialsSource.parse` must accept a download before it replaces anything
+- **Sources**: `unitedstates.github.io/congress-legislators/legislators-current.json` and `executive.json`; `data/governors.json` and `data/federal.json` in this repo
+- **Governors**: `data/governors.json` in this repo (not in congress-legislators), fetched from raw.githubusercontent.com on `main` by both the iOS app and the vericall-platform web study page, and bundled in the app. Hand-maintained; `.github/workflows/governors-check.yml` watches for changes. Edit the file and bump `updated` when one is sworn in.
+- **Speaker/Chief Justice**: `data/federal.json`, hand-maintained and fetched live like the governors file. congress-legislators also lists the Speaker (`leadership_roles`), but it added the role eight months late in 2025, so it only wins when its start date is later than ours. A Speaker's term ends with the Congress (January 3 of odd years): **add the new one, with start and end dates, as soon as the House elects them.** Until then the app says "To be confirmed" and leaves the question out of practice tests. Use a null name for a vacancy.
+- **Federal questions**: `Question.federalOffice` marks the President, VP, Speaker and Chief Justice questions. The hand-written answers are used while they still name the officeholder; otherwise the live name replaces them.
+- **Capitals**: Stay hardcoded
 
 ### Answer Matching (OR logic)
 Answers are accepted if EITHER matcher succeeds:

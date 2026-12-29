@@ -19,14 +19,6 @@ struct HomeView: View {
         statesData.first { $0.id == settings.selectedStateId }
     }
 
-    private var displayPresident: String {
-        legislatorStore.president ?? federalData.president
-    }
-
-    private var displayVicePresident: String {
-        legislatorStore.vicePresident ?? federalData.vicePresident
-    }
-
     /// Whether we have a resolved location (state derived from location/ZIP)
     private var hasResolvedLocation: Bool {
         districtResolver.resolvedState != nil
@@ -145,10 +137,10 @@ struct HomeView: View {
                     Divider()
 
                     // Officials
-                    federalRow("President", displayPresident)
-                    federalRow("Vice President", displayVicePresident)
-                    federalRow("Speaker of the House", federalData.speakerOfHouse)
-                    federalRow("Chief Justice", federalData.chiefJustice)
+                    federalRow("President", legislatorStore.displayName(of: .president))
+                    federalRow("Vice President", legislatorStore.displayName(of: .vicePresident))
+                    federalRow("Speaker of the House", legislatorStore.displayName(of: .speakerOfHouse))
+                    federalRow("Chief Justice", legislatorStore.displayName(of: .chiefJustice))
 
                     if let state = selectedState {
                         Divider()
@@ -354,7 +346,7 @@ struct HomeView: View {
             Spacer()
             Button {
                 Task {
-                    await legislatorStore.refreshIfNeeded()
+                    await legislatorStore.refreshIfNeeded(force: true)
                 }
             } label: {
                 Image(systemName: "arrow.clockwise")

@@ -3,6 +3,7 @@ import SwiftData
 
 @main
 struct CitizenshipTestApp: App {
+    @Environment(\.scenePhase) private var scenePhase
     @State private var legislatorStore = LegislatorStore()
 
     var sharedModelContainer: ModelContainer = {
@@ -28,8 +29,11 @@ struct CitizenshipTestApp: App {
             ContentView()
                 .environment(legislatorStore)
                 .task {
-                    legislatorStore.loadBundled()
                     await legislatorStore.refreshIfNeeded()
+                }
+                .onChange(of: scenePhase) { _, phase in
+                    guard phase == .active else { return }
+                    Task { await legislatorStore.refreshIfNeeded() }
                 }
         }
         .modelContainer(sharedModelContainer)
