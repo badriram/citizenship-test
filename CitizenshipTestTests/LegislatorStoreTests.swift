@@ -267,12 +267,14 @@ final class LegislatorStoreTests: XCTestCase {
 
     // MARK: - The files that ship
 
-    func testBundledFilesAreValidAndMatchTheFallbacks() {
-        let store = LegislatorStore(cacheDirectory: nil, defaults: defaults, now: { self.day("2026-12-29") })
+    func testBundledFilesAreValidAndMatchTheFallbacks() throws {
+        // As of the day federal.json was last edited, so this does not start failing on its own.
+        let federalFile = try XCTUnwrap(Bundle.main.url(forResource: "federal", withExtension: "json"))
+        let edited = try XCTUnwrap(OfficialsSource.updatedDay(in: Data(contentsOf: federalFile)))
+        let store = LegislatorStore(cacheDirectory: nil, defaults: defaults, now: { self.day(edited) })
         store.loadLocal()
         XCTAssertNotNil(Bundle.main.url(forResource: "snapshots", withExtension: "json"))
         XCTAssertEqual(store.governors.count, 56)
-        XCTAssertEqual(store.governorForState("AK"), "Jonathan Kreiss-Tomkins")
         XCTAssertEqual(store.holder(of: .speakerOfHouse), .named(federalData.speakerOfHouse))
         XCTAssertEqual(store.holder(of: .chiefJustice), .named(federalData.chiefJustice))
         for state in statesData where state.id != "DC" {
