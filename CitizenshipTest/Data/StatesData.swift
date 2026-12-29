@@ -2,7 +2,7 @@ import Foundation
 
 let statesData: [StateInfo] = [
     StateInfo(id: "AL", name: "Alabama", capital: "Montgomery", governor: "Kay Ivey", senators: ["Tommy Tuberville", "Katie Boyd Britt"]),
-    StateInfo(id: "AK", name: "Alaska", capital: "Juneau", governor: "Mike Dunleavy", senators: ["Lisa Murkowski", "Dan Sullivan"]),
+    StateInfo(id: "AK", name: "Alaska", capital: "Juneau", governor: "Jonathan Kreiss-Tomkins", senators: ["Lisa Murkowski", "Dan Sullivan"]),
     StateInfo(id: "AZ", name: "Arizona", capital: "Phoenix", governor: "Katie Hobbs", senators: ["Ruben Gallego", "Mark Kelly"]),
     StateInfo(id: "AR", name: "Arkansas", capital: "Little Rock", governor: "Sarah Huckabee Sanders", senators: ["John Boozman", "Tom Cotton"]),
     StateInfo(id: "CA", name: "California", capital: "Sacramento", governor: "Gavin Newsom", senators: ["Adam B. Schiff", "Alex Padilla"]),
