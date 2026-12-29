@@ -1,9 +1,9 @@
 {
-  "updated": "2026-11-11",
+  "updated": "2026-12-29",
   "source": "Hand-maintained. Weekly check against Wikidata: .github/workflows/governors-check.yml",
   "note": "DC lists the Mayor. Keys are USPS codes.",
   "governors": {
-    "AK": "Mike Dunleavy",
+    "AK": "Jonathan Kreiss-Tomkins",
     "AL": "Kay Ivey",
     "AR": "Sarah Huckabee Sanders",
     "AS": "Lemanu Peleti Mauga",
